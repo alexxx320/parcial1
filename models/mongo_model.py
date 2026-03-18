@@ -1,14 +1,21 @@
 from pymongo import MongoClient
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+MONGO_URI = os.getenv('MONGO_URI', 'mongodb://localhost:27017/')
+MONGO_DB  = os.getenv('MONGO_DATABASE', 'acortador_db')
 
 def get_mongo_collection():
-    client = MongoClient('mongodb://localhost:27017/')
-    db = client['acortador_db']
+    client = MongoClient(MONGO_URI)
+    db = client[MONGO_DB]
     return db['enlaces_meta']
 
 def guardar_enlace_mongo(enlace_id, url_imagen, descripcion):
     col = get_mongo_collection()
     col.insert_one({
-        '_id': enlace_id,
+        '_id':        enlace_id,
         'url_imagen': url_imagen,
         'descripcion': descripcion
     })

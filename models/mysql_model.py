@@ -1,30 +1,29 @@
 import mysql.connector
+import os
+from dotenv import load_dotenv
 
-# Configuración de conexión
+load_dotenv()
+
 DB_CONFIG = {
-    'host': '127.0.0.1',
-    'port': 3306,
-    'user': 'root',
-    'password': '123456',
+    'host':     os.getenv('MYSQL_HOST', '127.0.0.1'),
+    'port':     int(os.getenv('MYSQL_PORT', 3306)),
+    'user':     os.getenv('MYSQL_USER', 'root'),
+    'password': os.getenv('MYSQL_PASSWORD', ''),
 }
 
+DB_NAME = os.getenv('MYSQL_DATABASE', 'acortador_db')
+
 def get_mysql_connection():
-    return mysql.connector.connect(
-        **DB_CONFIG,
-        database='acortador_db'
-    )
+    return mysql.connector.connect(**DB_CONFIG, database=DB_NAME)
 
 def init_mysql():
-    # Conectar SIN base de datos para crearla si no existe
     conn = mysql.connector.connect(**DB_CONFIG)
     cursor = conn.cursor()
-
     cursor.execute(
-        "CREATE DATABASE IF NOT EXISTS acortador_db "
+        f"CREATE DATABASE IF NOT EXISTS {DB_NAME} "
         "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
     )
-    cursor.execute("USE acortador_db")
-
+    cursor.execute(f"USE {DB_NAME}")
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS enlaces (
             id             VARCHAR(8)   PRIMARY KEY,

@@ -11,6 +11,8 @@ build/
 # Entornos virtuales
 venv/
 env/
+
+# Variables de entorno (contiene contraseñas)
 .env
 
 # IDEs
