@@ -1,6 +1,6 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for
-from models.mysql_model import enlace_ya_existe, guardar_enlace_mysql, init_mysql
-from models.mongo_model import guardar_enlace_mongo
+from flask import Blueprint, render_template, request, redirect, url_for
+from models.mysql_model import EnlaceMySQL
+from models.mongo_model import EnlaceMongo
 import random
 import string
 
@@ -12,7 +12,9 @@ def generar_codigo(longitud=6):
 
 @home_bp.route('/', methods=['GET', 'POST'])
 def home():
-    init_mysql()
+    mysql = EnlaceMySQL()
+    mysql.init_db()
+
     mensaje = None
     tipo_mensaje = None
 
@@ -24,14 +26,17 @@ def home():
         if not url_original:
             mensaje = 'El campo de enlace es obligatorio.'
             tipo_mensaje = 'danger'
-        elif enlace_ya_existe(url_original):
+        elif mysql.ya_existe(url_original):
             mensaje = 'Este enlace ya fue registrado anteriormente.'
             tipo_mensaje = 'warning'
         else:
             enlace_id = generar_codigo()
             url_corta = request.host_url + enlace_id
-            guardar_enlace_mysql(enlace_id, url_original, url_corta)
-            guardar_enlace_mongo(enlace_id, url_imagen, descripcion)
+            mysql.guardar(enlace_id, url_original, url_corta)
+
+            mongo = EnlaceMongo()
+            mongo.guardar(enlace_id, url_imagen, descripcion)
+
             mensaje = f'Enlace acortado creado exitosamente: {url_corta}'
             tipo_mensaje = 'success'
 
